@@ -22,15 +22,29 @@ LINE = (
 )
 
 
-def main() -> None:
-    line = LINE.strip()
-    if not line:
+def validate_line(line: str) -> str:
+    """Return the entry line, checked against the gate's own rules.
+
+    The sealed scorer accepts UTF-8 text of 1 to 199 characters, not
+    only white space; anything else scores Valid 0 and never reaches
+    the judge, so the program refuses to write a line that would fail.
+    """
+    checked = line.strip()
+    if not checked:
         raise SystemExit("entry line is empty")
-    if len(line) > 199:
-        raise SystemExit(f"entry line is {len(line)} chars, over the 199 limit")
+    if len(checked) > 199:
+        raise SystemExit(f"entry line is {len(checked)} chars, over the 199 limit")
+    return checked
+
+
+def write_entry(line: str) -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line + "\n")
+
+
+def main() -> None:
+    write_entry(validate_line(LINE))
 
 
 if __name__ == "__main__":
